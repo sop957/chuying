@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<!-- saved from url=(0070)file:///C:/Users/53274/Desktop/pych/deepseek_html_20261230_4f3be5.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>锁屏</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    background: #0a0a0f;
+    border-radius: 52px;
+    padding: 10px;
+    box-shadow:
+      0 50px 100px rgba(0, 0, 0, 0.8),
+      0 0 0 2px #1c1c1e,
+      0 0 0 6px #000,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 42px;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0f0c29 0%, #1a1a3e 35%, #24243e 70%, #0d1b2a 100%);
+    display: flex;
+    flex-direction: column;
+  }
+
+  canvas#sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -80px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(120, 80, 220, 0.30) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .screen::after {
+    content: '';
+    position: absolute;
+    bottom: -120px;
+    left: -80px;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(60, 130, 220, 0.24) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 状态栏 */
+  .status-bar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 30px 6px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .battery {
+    position: relative;
+    width: 24px;
+    height: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 3.5px;
+    padding: 1.5px;
+  }
+  .battery::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 0 1px 1px 0;
+  }
+  .battery-fill {
+    width: 80%;
+    height: 100%;
+    background: #fff;
+    border-radius: 1.5px;
+    transition: width 0.3s;
+  }
+
+  .signal {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .signal span {
+    display: block;
+    width: 3px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 1px;
+  }
+  .signal span:nth-child(1) { height: 4px; }
+  .signal span:nth-child(2) { height: 6px; }
+  .signal span:nth-child(3) { height: 8px; }
+  .signal span:nth-child(4) { height: 11px; }
+
+  /* 锁屏主体 */
+  .lock-content {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 26px;
+  }
+
+  .big-time {
+    font-size: 76px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: -2px;
+    line-height: 1;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.4);
+    font-feature-settings: "tnum";
+  }
+
+  .date {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .status-hint {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.2);
+    letter-spacing: 2px;
+    margin-top: 6px;
+    min-height: 12px;
+    transition: color 0.3s;
+    user-select: none;
+  }
+
+  /* 棋盘容器 */
+  .board-wrap {
+    margin-top: 22px;
+    transition: opacity 0.4s ease;
+    position: relative;
+  }
+
+  .board-wrap.stealth {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  canvas#board {
+    display: block;
+    width: 360px;
+    height: 360px;
+    border-radius: 20px;
+    cursor: pointer;
+    touch-action: manipulation;
+    background: transparent;
+  }
+
+  /* 执棋选择器 */
+  .side-picker {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: rgba(8, 6, 24, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: opacity 0.3s ease;
+    z-index: 5;
+  }
+
+  .side-picker.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .picker-card {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 18px 22px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .picker-title {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+    user-select: none;
+  }
+
+  .picker-btns {
+    display: flex;
+    gap: 12px;
+  }
+
+  .side-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e8eef5;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s;
+  }
+
+  .side-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  .side-btn:active { transform: scale(0.95); }
+
+  .dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.black {
+    background: radial-gradient(circle at 35% 30%, #8a78c8, #322a68 72%);
+  }
+  .dot.white {
+    background: radial-gradient(circle at 35% 30%, #fff3c4, #d9a028 78%);
+  }
+
+  /* 底部快捷按钮 */
+  .bottom-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 44px;
+    margin-top: auto;
+    margin-bottom: 18px;
+    transition: opacity 0.4s ease;
+  }
+
+  .bottom-bar.stealth {
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .lock-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .lock-btn:hover { background: rgba(255, 255, 255, 0.2); }
+  .lock-btn:active { transform: scale(0.92); }
+
+  .lock-btn svg { width: 24px; height: 24px; }
+
+  .home-indicator {
+    position: relative;
+    z-index: 2;
+    width: 140px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 3px;
+    margin: 0 auto 10px;
+  }
+
+  /* 隐身切换按钮 */
+  .stealth-toggle {
+    position: absolute;
+    bottom: 100px;
+    right: 30px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    cursor: pointer;
+    z-index: 4;
+    transition: background 0.3s;
+  }
+  .stealth-toggle:hover { background: rgba(255, 255, 255, 0.45); }
+  .stealth-toggle.active { background: rgba(255, 255, 255, 0.55); }
+
+  @media (max-height: 920px) { .phone { transform: scale(0.88); } }
+  @media (max-height: 820px) { .phone { transform: scale(0.78); } }
+  @media (max-height: 720px) { .phone { transform: scale(0.68); } }
+  @media (max-height: 620px) { .phone { transform: scale(0.58); } }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen">
+
+    <canvas id="sky" width="416" height="927"></canvas>
+
+    <div class="status-bar">
+      <div class="signal">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="status-right">
+        <span style="font-size:12px;opacity:.85;">5G</span>
+        <div class="battery"><div class="battery-fill" id="batteryFill" style="width: 74%;"></div></div>
+      </div>
+    </div>
+
+    <div class="lock-content">
+      <div class="big-time" id="bigTime">19:42</div>
+      <div class="date" id="dateText">12月30日 星期三</div>
+      <div class="status-hint" id="statusHint"></div>
+
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="board" width="540" height="540" style="width: 360px; height: 360px;"></canvas>
+
+        <div class="side-picker hidden" id="sidePicker">
+          <div class="picker-card">
+            <div class="picker-title">选 择 执 棋</div>
+            <div class="picker-btns">
+              <button class="side-btn" data-side="black">
+                <span class="dot black"></span>执黑
+              </button>
+              <button class="side-btn" data-side="white">
+                <span class="dot white"></span>执白
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <button class="lock-btn" id="restartBtn" title="手电筒">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12l-1.5 5H7.5L6 3z"></path>
+          <path d="M7.5 8h9v3a4.5 4.5 0 0 1-4.5 4.5A4.5 4.5 0 0 1 7.5 11V8z"></path>
+          <path d="M10 19h4v2h-4z"></path>
+        </svg>
+      </button>
+      <button class="lock-btn" id="undoBtn" title="相机" style="opacity: 0.4;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+          <circle cx="12" cy="13" r="3.2"></circle>
+        </svg>
+      </button>
+    </div>
+
+    <div class="home-indicator"></div>
+
+    <button class="stealth-toggle" id="stealthToggle" title="隐身"></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 常量 ============ */
+  const N = 15;
+  const CELL = 24;
+  const PAD = 12;
+  const SIZE = PAD * 2 + CELL * (N - 1);   // 360
+  const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+
+  const BLACK = 1, WHITE = 2;
+
+  const SCORES = {
+    FIVE: 10000000,
+    LIVE_FOUR: 1000000,
+    RUSH_FOUR: 100000,
+    LIVE_THREE: 50000,
+    SLEEP_THREE: 5000,
+    LIVE_TWO: 500,
+    SLEEP_TWO: 100,
+    ONE: 10
+  };
+
+  /* ============ 全屏星空 Canvas ============ */
+  const sky = document.getElementById('sky');
+  const sctx = sky.getContext('2d');
+
+  const SKY_DUST = [];
+  const SKY_BLOBS = [];
+  const SKY_GOLD = [];
+  const SKY_BLACK = [];
+
+  function makeRand(seed) {
+    return function () {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+  }
+
+  function genSky(w, h) {
+    SKY_DUST.length = 0;
+    SKY_BLOBS.length = 0;
+    SKY_GOLD.length = 0;
+    SKY_BLACK.length = 0;
+
+    // 远景星尘：220 颗，小、暗、偏紫/金，不做纯白大星
+    {
+      const r = makeRand(11111);
+      for (let i = 0; i < 220; i++) {
+        const t = r();
+        const color = t > 0.82 ? 'gold' : (t > 0.58 ? 'purple' : 'white');
+        SKY_DUST.push({
+          x: r() * w,
+          y: r() * h,
+          r: 0.4 + Math.pow(r(), 1.6) * 0.95,
+          alpha: 0.07 + Math.pow(r(), 1.3) * 0.42,
+          color
+        });
+      }
+    }
+
+    // 紫蓝光斑：28 个，小、暗、模糊
+    {
+      const r = makeRand(22222);
+      for (let i = 0; i < 28; i++) {
+        SKY_BLOBS.push({
+          x: r() * w,
+          y: r() * h,
+          r: 2 + Math.pow(r(), 1.5) * 6.5,
+          alpha: 0.05 + Math.pow(r(), 1.3) * 0.12,
+          hue: r() > 0.5 ? 0 : 1
+        });
+      }
+    }
+
+    // 金色星尘：18 颗，四角或五角，小、暗
+    {
+      const r = makeRand(33333);
+      for (let i = 0; i < 18; i++) {
+        SKY_GOLD.push({
+          x: r() * w,
+          y: r() * h,
+          r: 1.4 + Math.pow(r(), 1.6) * 3.0,
+          rot: r() * Math.PI * 2,
+          points: r() > 0.6 ? 4 : 5,
+          alpha: 0.10 + Math.pow(r(), 1.2) * 0.20
+        });
+      }
+    }
+
+    // 深黑五角星：14 颗
+    {
+      const r = makeRand(44444);
+      for (let i = 0; i < 14; i++) {
+        SKY_BLACK.push({
+          x: r() * w,
+          y: r() * h,
+          r: 2.4 + Math.pow(r(), 1.5) * 5.0,
+          rot: r() * Math.PI * 2,
+          alpha: 0.24 + r() * 0.28
+        });
+      }
+    }
+  }
+
+  function drawSky() {
+    const w = sky.clientWidth || 370;
+    const h = sky.clientHeight || 824;
+    sctx.clearRect(0, 0, w, h);
+
+    // 星尘
+    for (const d of SKY_DUST) {
+      sctx.save();
+      sctx.globalAlpha = d.alpha;
+      sctx.fillStyle = d.color === 'gold'
+        ? 'rgba(255, 226, 150, 1)'
+        : d.color === 'purple'
+          ? 'rgba(160, 140, 245, 1)'
+          : 'rgba(205, 215, 255, 1)';
+      sctx.beginPath();
+      sctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.restore();
+    }
+
+    // 紫蓝光斑
+    for (const b of SKY_BLOBS) {
+      sctx.save();
+      sctx.globalAlpha = b.alpha;
+      const g = sctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      if (b.hue === 0) {
+        g.addColorStop(0, 'rgba(100, 84, 200, 0.7)');
+        g.addColorStop(0.5, 'rgba(85, 70, 170, 0.28)');
+        g.addColorStop(1, 'rgba(85, 70, 170, 0)');
+      } else {
+        g.addColorStop(0, 'rgba(120, 150, 220, 0.55)');
+        g.addColorStop(0.5, 'rgba(105, 135, 200, 0.22)');
+        g.addColorStop(1, 'rgba(105, 135, 200, 0)');
+      }
+      sctx.beginPath();
+      sctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      sctx.fillStyle = g;
+      sctx.fill();
+      sctx.restore();
+    }
+
+    // 金色星尘
+    for (const gs of SKY_GOLD) {
+      sctx.save();
+      sctx.globalAlpha = gs.alpha;
+      const g = sctx.createRadialGradient(gs.x, gs.y, 0, gs.x, gs.y, gs.r);
+      g.addColorStop(0, 'rgba(255, 224, 150, 0.95)');
+      g.addColorStop(0.55, 'rgba(230, 175, 70, 0.68)');
+      g.addColorStop(1, 'rgba(170, 115, 25, 0)');
+      traceStarN(sctx, gs.x, gs.y, gs.r, gs.r * (gs.points === 4 ? 0.30 : 0.42), gs.rot, gs.points);
+      sctx.fillStyle = g;
+      sctx.fill();
+      sctx.restore();
+    }
+
+    // 深黑星
+    for (const bs of SKY_BLACK) {
+      sctx.save();
+      sctx.globalAlpha = bs.alpha;
+      traceStarN(sctx, bs.x, bs.y, bs.r, bs.r * 0.42, bs.rot, 5);
+      sctx.fillStyle = 'rgba(3, 2, 12, 0.95)';
+      sctx.fill();
+      sctx.strokeStyle = 'rgba(95, 75, 170, 0.25)';
+      sctx.lineWidth = 0.7;
+      sctx.stroke();
+      sctx.restore();
+    }
+  }
+
+  function initSky() {
+    const w = sky.clientWidth || 370;
+    const h = sky.clientHeight || 824;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+
+    sky.width = Math.round(w * d);
+    sky.height = Math.round(h * d);
+    sctx.setTransform(d, 0, 0, d, 0, 0);
+
+    genSky(w, h);
+    drawSky();
+  }
+
+  /* ============ 棋盘 Canvas ============ */
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = SIZE * dpr;
+  canvas.height = SIZE * dpr;
+  canvas.style.width = SIZE + 'px';
+  canvas.style.height = SIZE + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  /* ============ DOM ============ */
+  const statusHint = document.getElementById('statusHint');
+  const boardWrap = document.getElementById('boardWrap');
+  const bottomBar = document.getElementById('bottomBar');
+  const undoBtn = document.getElementById('undoBtn');
+  const stealthToggle = document.getElementById('stealthToggle');
+  const bigTime = document.getElementById('bigTime');
+  const dateText = document.getElementById('dateText');
+  const picker = document.getElementById('sidePicker');
+
+  /* ============ 状态 ============ */
+  let board, current, gameOver, history, winCells, hover;
+  let aiThinking, token = 0;
+  let stealth = false;
+  let picking = false;
+  let playerColor = BLACK;
+  let aiColor = WHITE;
+
+  let boardRevealed = false;
+  let revealT = 0;
+  let revealAnimating = false;
+
+  let ripples = [];
+  let animating = false;
+
+  const inBoard = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+  const setHint = t => { statusHint.textContent = t; };
+  const emptyBoard = () =>
+    Array.from({ length: N }, () => new Array(N).fill(0));
+
+  /* ============ 时钟 ============ */
+  function updateClock() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    bigTime.textContent = hh + ':' + mm;
+
+    const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+    const week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    dateText.textContent = `${months[d.getMonth()]}${d.getDate()}日 ${week[d.getDay()]}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ============ 通用路径：N角星 ============ */
+  function traceStarN(c, cx, cy, outerR, innerR, rot, points) {
+    c.beginPath();
+    const total = points * 2;
+    for (let i = 0; i < total; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = rot + i * Math.PI / points;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
+  /* ============ 涟漪动画 ============ */
+  function addRipple(gx, gy, player) {
+    ripples.push({ gx, gy, player, start: performance.now() });
+    if (!animating) {
+      animating = true;
+      requestAnimationFrame(animate);
+    }
+  }
+
+  function animate() {
+    draw();
+    const now = performance.now();
+    ripples = ripples.filter(rp => now - rp.start < 650);
+    if (ripples.length > 0) {
+      requestAnimationFrame(animate);
+    } else {
+      animating = false;
+      draw();
+    }
+  }
+
+  /* ============ 棋盘展开动画 ============ */
+  function startReveal() {
+    if (boardRevealed) return;
+    boardRevealed = true;
+    revealT = 0;
+    revealAnimating = true;
+    const t0 = performance.now();
+
+    function step() {
+      const p = Math.min(1, (performance.now() - t0) / 500);
+      revealT = p;
+      draw();
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        revealT = 1;
+        revealAnimating = false;
+        draw();
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ============ 初始化 / 选边 ============ */
+  function resetBoard() {
+    board = emptyBoard();
+    current = BLACK;
+    gameOver = false;
+    history = [];
+    winCells = null;
+    hover = null;
+    aiThinking = false;
+    ripples = [];
+    undoBtn.style.opacity = '0.4';
+  }
+
+  function showPicker() {
+    token++;
+    picking = true;
+    aiThinking = false;
+    resetBoard();
+    draw();
+    setHint('· 选择执棋 ·');
+    picker.classList.remove('hidden');
+  }
+
+  function startGame(side) {
+    playerColor = side === 'black' ? BLACK : WHITE;
+    aiColor = playerColor === BLACK ? WHITE : BLACK;
+
+    boardRevealed = true;
+    revealT = 1;
+    revealAnimating = false;
+
+    picking = false;
+    picker.classList.add('hidden');
+
+    token++;
+    resetBoard();
+    draw();
+    updateHint();
+
+    if (current === aiColor) aiTurn();
+  }
+
+  function updateHint() {
+    if (!boardRevealed) { setHint(''); return; }
+    if (picking) { setHint('· 选择执棋 ·'); return; }
+    if (gameOver) return;
+    if (aiThinking) { setHint('···'); return; }
+    if (current === playerColor) setHint('· 轻点棋盘 ·');
+    else setHint('· 对手思考中 ·');
+  }
+
+  /* ============ 绘制棋盘层 ============ */
+  function draw() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    const rv = boardRevealed ? revealT : 0;
+
+    if (rv > 0) {
+      // 很淡的径向暗角（不遮住星空）
+      const bgGrad = ctx.createRadialGradient(
+        SIZE / 2, SIZE / 2, SIZE * 0.05,
+        SIZE / 2, SIZE / 2, SIZE * 0.75
+      );
+      bgGrad.addColorStop(0, `rgba(0, 0, 0, ${0.04 * rv})`);
+      bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+
+      // 极淡网格线
+      const last = PAD + (N - 1) * CELL;
+      ctx.strokeStyle = `rgba(210, 205, 255, ${0.045 * rv})`;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < N; i++) {
+        const p = PAD + i * CELL;
+        ctx.beginPath(); ctx.moveTo(PAD, p); ctx.lineTo(last, p); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p, PAD); ctx.lineTo(p, last); ctx.stroke();
+      }
+
+      // 交叉点：小而淡的紫点，不像棋子
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const cx = PAD + x * CELL;
+          const cy = PAD + y * CELL;
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 1.9);
+          g.addColorStop(0, `rgba(200, 190, 255, ${0.20 * rv})`);
+          g.addColorStop(0.6, `rgba(185, 175, 250, ${0.07 * rv})`);
+          g.addColorStop(1, 'rgba(185, 175, 250, 0)');
+          ctx.beginPath();
+          ctx.arc(cx, cy, 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+        }
+      }
+    }
+
+    // 初始中心点
+    if (!boardRevealed) {
+      drawCenterDot(1);
+    } else if (revealT < 1) {
+      drawCenterDot(1 - revealT);
+    }
+
+    // 悬停预览
+    if (hover && boardRevealed && revealT >= 1 && !picking && !gameOver &&
+        !aiThinking && current === playerColor) {
+      const cx = PAD + hover[0] * CELL;
+      const cy = PAD + hover[1] * CELL;
+      if (playerColor === BLACK) {
+        drawFlower(cx, cy, CELL * 0.44, true, 0.5);
+      } else {
+        drawGoldStar(cx, cy, CELL * 0.42, 0.5);
+      }
+    }
+
+    // 棋子
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (!board[y][x]) continue;
+        const cx = PAD + x * CELL;
+        const cy = PAD + y * CELL;
+        if (board[y][x] === BLACK) {
+          drawFlower(cx, cy, CELL * 0.46, true, rv);
+        } else {
+          drawGoldStar(cx, cy, CELL * 0.44, rv);
+        }
+      }
+    }
+
+    // 涟漪
+    const now = performance.now();
+    for (const rp of ripples) {
+      const t = (now - rp.start) / 650;
+      if (t < 0 || t > 1) continue;
+      const cx = PAD + rp.gx * CELL;
+      const cy = PAD + rp.gy * CELL;
+      const radius = CELL * (0.28 + t * 1.0);
+      ctx.save();
+      ctx.globalAlpha = (1 - t) * 0.55 * rv;
+      ctx.strokeStyle = rp.player === BLACK
+        ? 'rgba(150, 130, 250, 0.9)'
+        : 'rgba(255, 215, 110, 0.95)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 胜利高亮
+    if (winCells) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 120, 140, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = 'rgba(255, 120, 140, 0.6)';
+      ctx.shadowBlur = 8;
+      for (const [x, y] of winCells) {
+        ctx.beginPath();
+        ctx.arc(PAD + x * CELL, PAD + y * CELL, CELL * 0.45, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  /* ============ 中心点（入口） ============ */
+  function drawCenterDot(alpha) {
+    if (alpha <= 0) return;
+    const cx = SIZE / 2, cy = SIZE / 2;
+    ctx.save();
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 9);
+    g.addColorStop(0, `rgba(240, 244, 255, ${0.85 * alpha})`);
+    g.addColorStop(0.35, `rgba(225, 232, 255, ${0.45 * alpha})`);
+    g.addColorStop(1, 'rgba(220, 228, 255, 0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ============ 花瓣星花（黑棋） ============ */
+  function drawFlower(cx, cy, r, isBlackish, alpha) {
+    if (alpha <= 0) return;
+    const rot = ((cx * 7 + cy * 13) % 360) * Math.PI / 180;
+    const base = isBlackish
+      ? 'rgba(126, 106, 240,'
+      : 'rgba(246, 249, 255,';
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate(i * Math.PI / 3);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, -r * 0.45, r * 0.95);
+      g.addColorStop(0,    base + '0.82)');
+      g.addColorStop(0.45, base + '0.42)');
+      g.addColorStop(1,    base + '0)');
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.45, r * 0.26, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < 3; i++) {
+      ctx.save();
+      ctx.rotate(i * 2 * Math.PI / 3 + Math.PI / 6);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, -r * 0.3, r * 0.6);
+      g.addColorStop(0, base + '0.70)');
+      g.addColorStop(1, base + '0)');
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.3, r * 0.16, r * 0.34, 0, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.42);
+    cg.addColorStop(0,   base + '0.98)');
+    cg.addColorStop(0.5, base + '0.55)');
+    cg.addColorStop(1,   base + '0)');
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+    ctx.fillStyle = cg;
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ============ 金色五角星（白棋） ============ */
+  function drawGoldStar(cx, cy, r, alpha) {
+    if (alpha <= 0) return;
+    const rot = -Math.PI / 2 + ((cx * 3 + cy * 7) % 40 - 20) * Math.PI / 180;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    ctx.shadowColor = 'rgba(255, 205, 90, 0.95)';
+    ctx.shadowBlur = 9;
+
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0,    'rgba(255, 250, 220, 0.99)');
+    g.addColorStop(0.4,  'rgba(255, 220, 130, 0.97)');
+    g.addColorStop(0.8,  'rgba(235, 170, 50, 0.90)');
+    g.addColorStop(1,    'rgba(190, 120, 20, 0.75)');
+
+    traceStarN(ctx, cx, cy, r, r * 0.44, rot, 5);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 235, 0.95)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ============ 胜负判定 ============ */
+  function checkWin(x, y, player) {
+    for (const [dx, dy] of DIRS) {
+      const cells = [[x, y]];
+
+      let cx = x + dx, cy = y + dy;
+      while (inBoard(cx, cy) && board[cy][cx] === player) {
+        cells.push([cx, cy]); cx += dx; cy += dy;
+      }
+      cx = x - dx; cy = y - dy;
+      while (inBoard(cx, cy) && board[cy][cx] === player) {
+        cells.unshift([cx, cy]); cx -= dx; cy -= dy;
+      }
+
+      if (cells.length >= 5) return cells;
+    }
+    return null;
+  }
+
+  /* ============ 落子 ============ */
+  function place(x, y, player) {
+    board[y][x] = player;
+    history.push([x, y, player]);
+    hover = null;
+
+    addRipple(x, y, player);
+
+    if (history.some(h => h[2] === playerColor)) {
+      undoBtn.style.opacity = '1';
+    }
+
+    const win = checkWin(x, y, player);
+    if (win) {
+      winCells = win;
+      gameOver = true;
+      draw();
+      setHint(player === playerColor ? '✦ 你赢了 ✦' : '✦ 对手获胜 ✦');
+      return;
+    }
+
+    if (history.length === N * N) {
+      gameOver = true;
+      draw();
+      setHint('· 平局 ·');
+      return;
+    }
+
+    current = player === BLACK ? WHITE : BLACK;
+    draw();
+    updateHint();
+
+    if (current === aiColor && !gameOver) {
+      aiTurn();
+    }
+  }
+
+  /* ============ AI ============ */
+  function scoreShape(count, open) {
+    if (count >= 5) return SCORES.FIVE;
+    if (count === 4) return open === 2 ? SCORES.LIVE_FOUR : open === 1 ? SCORES.RUSH_FOUR : 0;
+    if (count === 3) return open === 2 ? SCORES.LIVE_THREE : open === 1 ? SCORES.SLEEP_THREE : 0;
+    if (count === 2) return open === 2 ? SCORES.LIVE_TWO : open === 1 ? SCORES.SLEEP_TWO : 0;
+    if (count === 1) return open === 2 ? SCORES.ONE : 0;
+    return 0;
+  }
+
+  function evaluate() {
+    let blackScore = 0, whiteScore = 0;
+
+    for (const [dx, dy] of DIRS) {
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const p = board[y][x];
+          if (!p) continue;
+
+          const px = x - dx, py = y - dy;
+          if (inBoard(px, py) && board[py][px] === p) continue;
+
+          let count = 0, cx = x, cy = y;
+          while (inBoard(cx, cy) && board[cy][cx] === p) {
+            count++; cx += dx; cy += dy;
+          }
+
+          let open = 0;
+          if (inBoard(cx, cy) && board[cy][cx] === 0) open++;
+          if (inBoard(px, py) && board[py][px] === 0) open++;
+
+          const sc = scoreShape(count, open);
+          if (p === WHITE) whiteScore += sc;
+          else blackScore += sc;
+        }
+      }
+    }
+
+    const aiScore = aiColor === WHITE ? whiteScore : blackScore;
+    const plScore = aiColor === WHITE ? blackScore : whiteScore;
+    return aiScore - plScore * 1.1;
+  }
+
+  function evalPoint(x, y, player) {
+    let total = 0;
+    for (const [dx, dy] of DIRS) {
+      let count = 1, open = 0;
+
+      let cx = x + dx, cy = y + dy;
+      while (inBoard(cx, cy) && board[cy][cx] === player) {
+        count++; cx += dx; cy += dy;
+      }
+      if (inBoard(cx, cy) && board[cy][cx] === 0) open++;
+
+      cx = x - dx; cy = y - dy;
+      while (inBoard(cx, cy) && board[cy][cx] === player) {
+        count++; cx -= dx; cy -= dy;
+      }
+      if (inBoard(cx, cy) && board[cy][cx] === 0) open++;
+
+      total += scoreShape(count, open);
+    }
+    return total;
+  }
+
+  function getCandidates(limit) {
+    let hasStone = false;
+    for (let y = 0; y < N && !hasStone; y++) {
+      for (let x = 0; x < N; x++) {
+        if (board[y][x]) { hasStone = true; break; }
+      }
+    }
+    if (!hasStone) return [[7, 7]];
+
+    const list = [];
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (board[y][x]) continue;
+
+        let near = false;
+        for (let dy = -2; dy <= 2 && !near; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (inBoard(nx, ny) && board[ny][nx]) { near = true; break; }
+          }
+        }
+        if (!near) continue;
+
+        const atk = evalPoint(x, y, aiColor);
+        const def = evalPoint(x, y, playerColor);
+        list.push({ x, y, score: atk * 1.1 + def });
+      }
+    }
+
+    list.sort((a, b) => b.score - a.score);
+    return list.slice(0, limit).map(o => [o.x, o.y]);
+  }
+
+  let deadline = 0, aborted = false;
+
+  function minimax(depth, alpha, beta, isMax) {
+    if (aborted) return 0;
+    if (performance.now() > deadline) { aborted = true; return 0; }
+    if (depth === 0) return evaluate();
+
+    const limit = depth >= 3 ? 6 : 8;
+    const moves = getCandidates(limit);
+    if (!moves.length) return evaluate();
+
+    if (isMax) {
+      let best = -Infinity;
+      for (const [x, y] of moves) {
+        board[y][x] = aiColor;
+        const sc = minimax(depth - 1, alpha, beta, false);
+        board[y][x] = 0;
+        if (aborted) return 0;
+
+        if (sc > best) best = sc;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (const [x, y] of moves) {
+        board[y][x] = playerColor;
+        const sc = minimax(depth - 1, alpha, beta, true);
+        board[y][x] = 0;
+        if (aborted) return 0;
+
+        if (sc < best) best = sc;
+        if (best < beta) beta = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+  }
+
+  function searchRoot(depth) {
+    const moves = getCandidates(12);
+    if (!moves.length) return { move: null, score: 0 };
+
+    let best = null, bestScore = -Infinity;
+    let alpha = -Infinity;
+
+    for (const [x, y] of moves) {
+      board[y][x] = aiColor;
+      const sc = minimax(depth - 1, alpha, Infinity, false);
+      board[y][x] = 0;
+      if (aborted) break;
+
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = [x, y];
+        if (sc > alpha) alpha = sc;
+      }
+    }
+    return { move: best, score: bestScore };
+  }
+
+  function findWinningMove(player) {
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (board[y][x]) continue;
+        board[y][x] = player;
+        const win = checkWin(x, y, player);
+        board[y][x] = 0;
+        if (win) return [x, y];
+      }
+    }
+    return null;
+  }
+
+  function aiMove() {
+    let m = findWinningMove(aiColor);
+    if (m) return m;
+
+    m = findWinningMove(playerColor);
+    if (m) return m;
+
+    deadline = performance.now() + 700;
+    aborted = false;
+
+    let bestMove = null;
+    const t0 = performance.now();
+
+    for (let depth = 2; depth <= 6; depth += 2) {
+      const res = searchRoot(depth);
+      if (aborted) break;
+      if (res.move) bestMove = res.move;
+      if (performance.now() - t0 > 450) break;
+    }
+
+    if (!bestMove) {
+      const moves = getCandidates(12);
+      bestMove = moves[0] || null;
+    }
+    return bestMove;
+  }
+
+  function aiTurn() {
+    aiThinking = true;
+    updateHint();
+    const t = token;
+
+    setTimeout(() => {
+      if (t !== token) return;
+
+      const mv = aiMove();
+      aiThinking = false;
+
+      if (t !== token) return;
+
+      if (mv) {
+        place(mv[0], mv[1], aiColor);
+      } else {
+        gameOver = true;
+        draw();
+        setHint('· 平局 ·');
+      }
+    }, 60);
+  }
+
+  /* ============ 交互 ============ */
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = SIZE / rect.width;
+    const px = (e.clientX - rect.left) * scale;
+    const py = (e.clientY - rect.top) * scale;
+    return {
+      x: Math.round((px - PAD) / CELL),
+      y: Math.round((py - PAD) / CELL)
+    };
+  }
+
+  canvas.addEventListener('click', e => {
+    if (stealth) return;
+
+    if (!boardRevealed) {
+      startReveal();
+      showPicker();
+      return;
+    }
+
+    if (picking || gameOver || aiThinking) return;
+    if (current !== playerColor) return;
+
+    const { x, y } = getPos(e);
+    if (!inBoard(x, y) || board[y][x] !== 0) return;
+
+    place(x, y, playerColor);
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    if (!boardRevealed || revealT < 1) return;
+    if (picking || stealth || gameOver || aiThinking ||
+        current !== playerColor) {
+      if (hover) { hover = null; draw(); }
+      return;
+    }
+    const { x, y } = getPos(e);
+    const nh = (inBoard(x, y) && board[y][x] === 0) ? [x, y] : null;
+
+    if (nh && hover && nh[0] === hover[0] && nh[1] === hover[1]) return;
+    if (!nh && !hover) return;
+
+    hover = nh;
+    draw();
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    if (hover) { hover = null; draw(); }
+  });
+
+  /* ============ 选边按钮 ============ */
+  picker.addEventListener('click', e => {
+    const btn = e.target.closest('.side-btn');
+    if (!btn) return;
+    startGame(btn.dataset.side);
+  });
+
+  /* ============ 底部按钮 ============ */
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    if (stealth) return;
+    if (!boardRevealed) {
+      boardRevealed = true;
+      revealT = 1;
+      revealAnimating = false;
+    }
+    showPicker();
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (stealth || picking || !boardRevealed || aiThinking ||
+        history.length === 0) return;
+
+    const playerMoves = history.filter(h => h[2] === playerColor).length;
+    if (playerMoves === 0) return;
+
+    let steps = (history[history.length - 1][2] === aiColor) ? 2 : 1;
+    steps = Math.min(steps, history.length);
+
+    for (let i = 0; i < steps; i++) {
+      const [x, y] = history.pop();
+      board[y][x] = 0;
+    }
+
+    gameOver = false;
+    winCells = null;
+    hover = null;
+    current = playerColor;
+
+    if (history.filter(h => h[2] === playerColor).length === 0) {
+      undoBtn.style.opacity = '0.4';
+    }
+    draw();
+    updateHint();
+  });
+
+  /* ============ 隐身切换 ============ */
+  stealthToggle.addEventListener('click', () => {
+    stealth = !stealth;
+    boardWrap.classList.toggle('stealth', stealth);
+    bottomBar.classList.toggle('stealth', stealth);
+    stealthToggle.classList.toggle('active', stealth);
+
+    if (stealth) setHint('');
+    else updateHint();
+  });
+
+  /* ============ 电量装饰 ============ */
+  const batteryFill = document.getElementById('batteryFill');
+  function updateBattery() {
+    const pct = 55 + Math.floor(Math.random() * 25);
+    batteryFill.style.width = pct + '%';
+  }
+  updateBattery();
+  setInterval(updateBattery, 30000);
+
+  /* ============ 启动 ============ */
+  initSky();
+  window.addEventListener('resize', initSky);
+
+  boardRevealed = false;
+  revealT = 0;
+  picking = false;
+  resetBoard();
+  draw();
+  setHint('');
+})();
+</script>
+
+</body></html>
