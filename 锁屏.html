@@ -1,52 +1,34 @@
 <!DOCTYPE html>
-<!-- saved from url=(0070)file:///C:/Users/53274/Desktop/pych/deepseek_html_20261230_4f3be5.html -->
+<!-- saved from url=(0073)file:///C:/Users/53274/Desktop/pych/deepseek_html_20261230_4477e8(1).html -->
 <html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f0c29">
 <title>锁屏</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  html, body {
+    height: 100%;
+    overflow: hidden;
     background: #000;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif;
-    overflow: hidden;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  .phone {
-    position: relative;
-    width: 390px;
-    height: 844px;
-    background: #0a0a0f;
-    border-radius: 52px;
-    padding: 10px;
-    box-shadow:
-      0 50px 100px rgba(0, 0, 0, 0.8),
-      0 0 0 2px #1c1c1e,
-      0 0 0 6px #000,
-      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    flex-shrink: 0;
-    transition: transform 0.2s;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .screen {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 42px;
-    overflow: hidden;
-    background: linear-gradient(160deg, #0f0c29 0%, #1a1a3e 35%, #24243e 70%, #0d1b2a 100%);
+    position: fixed;
+    inset: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0f0c29 0%, #1a1a3e 35%, #24243e 70%, #0d1b2a 100%);
   }
 
   canvas#sky {
-    position: absolute;
+    position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -87,7 +69,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 30px 6px;
+    padding: max(14px, env(safe-area-inset-top)) 28px 6px;
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -152,11 +134,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 26px;
+    justify-content: flex-start;
+    padding-top: clamp(16px, 5vh, 56px);
+    min-height: 0;
   }
 
   .big-time {
-    font-size: 76px;
+    font-size: clamp(60px, 13vh, 96px);
     font-weight: 300;
     color: rgba(255, 255, 255, 0.95);
     letter-spacing: -2px;
@@ -166,7 +150,7 @@
   }
 
   .date {
-    font-size: 15px;
+    font-size: clamp(13px, 1.8vh, 16px);
     color: rgba(255, 255, 255, 0.72);
     margin-top: 8px;
     letter-spacing: 0.5px;
@@ -179,14 +163,19 @@
     margin-top: 6px;
     min-height: 12px;
     transition: color 0.3s;
-    user-select: none;
   }
 
   /* 棋盘容器 */
   .board-wrap {
-    margin-top: 22px;
+    margin-top: clamp(16px, 3vh, 36px);
     transition: opacity 0.4s ease;
     position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
   }
 
   .board-wrap.stealth {
@@ -196,12 +185,13 @@
 
   canvas#board {
     display: block;
-    width: 360px;
-    height: 360px;
+    width: min(360px, 86vw, 48vh);
+    height: min(360px, 86vw, 48vh);
     border-radius: 20px;
     cursor: pointer;
     touch-action: manipulation;
     background: transparent;
+    aspect-ratio: 1 / 1;
   }
 
   /* 执棋选择器 */
@@ -238,7 +228,6 @@
     color: rgba(255, 255, 255, 0.65);
     letter-spacing: 3px;
     margin-bottom: 14px;
-    user-select: none;
   }
 
   .picker-btns {
@@ -284,8 +273,7 @@
     display: flex;
     justify-content: space-between;
     padding: 0 44px;
-    margin-top: auto;
-    margin-bottom: 18px;
+    margin-bottom: max(18px, env(safe-area-inset-bottom));
     transition: opacity 0.4s ease;
   }
 
@@ -323,12 +311,13 @@
     background: rgba(255, 255, 255, 0.5);
     border-radius: 3px;
     margin: 0 auto 10px;
+    flex-shrink: 0;
   }
 
   /* 隐身切换按钮 */
   .stealth-toggle {
-    position: absolute;
-    bottom: 100px;
+    position: fixed;
+    bottom: calc(100px + env(safe-area-inset-bottom));
     right: 30px;
     width: 8px;
     height: 8px;
@@ -341,74 +330,67 @@
   }
   .stealth-toggle:hover { background: rgba(255, 255, 255, 0.45); }
   .stealth-toggle.active { background: rgba(255, 255, 255, 0.55); }
-
-  @media (max-height: 920px) { .phone { transform: scale(0.88); } }
-  @media (max-height: 820px) { .phone { transform: scale(0.78); } }
-  @media (max-height: 720px) { .phone { transform: scale(0.68); } }
-  @media (max-height: 620px) { .phone { transform: scale(0.58); } }
 </style>
 </head>
 <body>
 
-<div class="phone">
-  <div class="screen">
+<div class="screen">
 
-    <canvas id="sky" width="416" height="927"></canvas>
+  <canvas id="sky" width="1908" height="902"></canvas>
 
-    <div class="status-bar">
-      <div class="signal">
-        <span></span><span></span><span></span><span></span>
-      </div>
-      <div class="status-right">
-        <span style="font-size:12px;opacity:.85;">5G</span>
-        <div class="battery"><div class="battery-fill" id="batteryFill" style="width: 74%;"></div></div>
-      </div>
+  <div class="status-bar">
+    <div class="signal">
+      <span></span><span></span><span></span><span></span>
     </div>
+    <div class="status-right">
+      <span style="font-size:12px;opacity:.85;">5G</span>
+      <div class="battery"><div class="battery-fill" id="batteryFill" style="width: 60%;"></div></div>
+    </div>
+  </div>
 
-    <div class="lock-content">
-      <div class="big-time" id="bigTime">19:42</div>
-      <div class="date" id="dateText">12月30日 星期三</div>
-      <div class="status-hint" id="statusHint"></div>
+  <div class="lock-content">
+    <div class="big-time" id="bigTime">19:56</div>
+    <div class="date" id="dateText">12月30日 星期三</div>
+    <div class="status-hint" id="statusHint"></div>
 
-      <div class="board-wrap" id="boardWrap">
-        <canvas id="board" width="540" height="540" style="width: 360px; height: 360px;"></canvas>
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="board" width="540" height="540"></canvas>
 
-        <div class="side-picker hidden" id="sidePicker">
-          <div class="picker-card">
-            <div class="picker-title">选 择 执 棋</div>
-            <div class="picker-btns">
-              <button class="side-btn" data-side="black">
-                <span class="dot black"></span>执黑
-              </button>
-              <button class="side-btn" data-side="white">
-                <span class="dot white"></span>执白
-              </button>
-            </div>
+      <div class="side-picker hidden" id="sidePicker">
+        <div class="picker-card">
+          <div class="picker-title">选 择 执 棋</div>
+          <div class="picker-btns">
+            <button class="side-btn" data-side="black">
+              <span class="dot black"></span>执黑
+            </button>
+            <button class="side-btn" data-side="white">
+              <span class="dot white"></span>执白
+            </button>
           </div>
         </div>
       </div>
     </div>
-
-    <div class="bottom-bar" id="bottomBar">
-      <button class="lock-btn" id="restartBtn" title="手电筒">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 3h12l-1.5 5H7.5L6 3z"></path>
-          <path d="M7.5 8h9v3a4.5 4.5 0 0 1-4.5 4.5A4.5 4.5 0 0 1 7.5 11V8z"></path>
-          <path d="M10 19h4v2h-4z"></path>
-        </svg>
-      </button>
-      <button class="lock-btn" id="undoBtn" title="相机" style="opacity: 0.4;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
-          <circle cx="12" cy="13" r="3.2"></circle>
-        </svg>
-      </button>
-    </div>
-
-    <div class="home-indicator"></div>
-
-    <button class="stealth-toggle" id="stealthToggle" title="隐身"></button>
   </div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <button class="lock-btn" id="restartBtn" title="手电筒">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3h12l-1.5 5H7.5L6 3z"></path>
+        <path d="M7.5 8h9v3a4.5 4.5 0 0 1-4.5 4.5A4.5 4.5 0 0 1 7.5 11V8z"></path>
+        <path d="M10 19h4v2h-4z"></path>
+      </svg>
+    </button>
+    <button class="lock-btn" id="undoBtn" title="相机" style="opacity: 0.4;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+        <circle cx="12" cy="13" r="3.2"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <div class="home-indicator"></div>
+
+  <button class="stealth-toggle" id="stealthToggle" title="隐身"></button>
 </div>
 
 <script>
@@ -435,7 +417,7 @@
     ONE: 10
   };
 
-  /* ============ 全屏星空 Canvas ============ */
+  /* ============ 全屏星空 ============ */
   const sky = document.getElementById('sky');
   const sctx = sky.getContext('2d');
 
@@ -444,11 +426,40 @@
   const SKY_GOLD = [];
   const SKY_BLACK = [];
 
+  let boardArea = null;
+
   function makeRand(seed) {
     return function () {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       return seed / 4294967296;
     };
+  }
+
+  function computeBoardArea() {
+    const boardEl = document.getElementById('board');
+    if (!boardEl) return null;
+    const bRect = boardEl.getBoundingClientRect();
+    if (bRect.width === 0) return null;
+    return {
+      x1: bRect.left,
+      y1: bRect.top,
+      x2: bRect.right,
+      y2: bRect.bottom
+    };
+  }
+
+  function inBoardArea(x, y) {
+    if (!boardArea) return false;
+    return x >= boardArea.x1 && x <= boardArea.x2 &&
+           y >= boardArea.y1 && y <= boardArea.y2;
+  }
+
+  function pickPos(r, w, h, wantInside) {
+    for (let i = 0; i < 30; i++) {
+      const x = r() * w, y = r() * h;
+      if (inBoardArea(x, y) === wantInside) return [x, y];
+    }
+    return [r() * w, r() * h];
   }
 
   function genSky(w, h) {
@@ -457,72 +468,118 @@
     SKY_GOLD.length = 0;
     SKY_BLACK.length = 0;
 
-    // 远景星尘：220 颗，小、暗、偏紫/金，不做纯白大星
+    // 星尘
     {
       const r = makeRand(11111);
-      for (let i = 0; i < 220; i++) {
+
+      for (let i = 0; i < 180; i++) {
+        const [x, y] = pickPos(r, w, h, false);
         const t = r();
-        const color = t > 0.82 ? 'gold' : (t > 0.58 ? 'purple' : 'white');
+        const color = t > 0.80 ? 'gold' : (t > 0.55 ? 'purple' : 'white');
         SKY_DUST.push({
-          x: r() * w,
-          y: r() * h,
-          r: 0.4 + Math.pow(r(), 1.6) * 0.95,
-          alpha: 0.07 + Math.pow(r(), 1.3) * 0.42,
+          x, y,
+          r: 0.6 + Math.pow(r(), 1.5) * 1.8,
+          alpha: 0.22 + Math.pow(r(), 1.1) * 0.55,
+          color
+        });
+      }
+
+      for (let i = 0; i < 70; i++) {
+        const [x, y] = pickPos(r, w, h, true);
+        const t = r();
+        const color = t > 0.80 ? 'gold' : (t > 0.55 ? 'purple' : 'white');
+        SKY_DUST.push({
+          x, y,
+          r: 0.4 + Math.pow(r(), 1.6) * 0.8,
+          alpha: 0.05 + Math.pow(r(), 1.3) * 0.18,
           color
         });
       }
     }
 
-    // 紫蓝光斑：28 个，小、暗、模糊
+    // 紫蓝光斑
     {
       const r = makeRand(22222);
-      for (let i = 0; i < 28; i++) {
+
+      for (let i = 0; i < 32; i++) {
+        const [x, y] = pickPos(r, w, h, false);
         SKY_BLOBS.push({
-          x: r() * w,
-          y: r() * h,
-          r: 2 + Math.pow(r(), 1.5) * 6.5,
-          alpha: 0.05 + Math.pow(r(), 1.3) * 0.12,
+          x, y,
+          r: 3 + Math.pow(r(), 1.4) * 9,
+          alpha: 0.10 + Math.pow(r(), 1.2) * 0.22,
+          hue: r() > 0.5 ? 0 : 1
+        });
+      }
+
+      for (let i = 0; i < 12; i++) {
+        const [x, y] = pickPos(r, w, h, true);
+        SKY_BLOBS.push({
+          x, y,
+          r: 2 + Math.pow(r(), 1.5) * 4,
+          alpha: 0.035 + Math.pow(r(), 1.3) * 0.075,
           hue: r() > 0.5 ? 0 : 1
         });
       }
     }
 
-    // 金色星尘：18 颗，四角或五角，小、暗
+    // 金色星尘
     {
       const r = makeRand(33333);
-      for (let i = 0; i < 18; i++) {
+
+      for (let i = 0; i < 22; i++) {
+        const [x, y] = pickPos(r, w, h, false);
         SKY_GOLD.push({
-          x: r() * w,
-          y: r() * h,
-          r: 1.4 + Math.pow(r(), 1.6) * 3.0,
+          x, y,
+          r: 2.2 + Math.pow(r(), 1.5) * 4.0,
           rot: r() * Math.PI * 2,
           points: r() > 0.6 ? 4 : 5,
-          alpha: 0.10 + Math.pow(r(), 1.2) * 0.20
+          alpha: 0.20 + Math.pow(r(), 1.2) * 0.32
+        });
+      }
+
+      for (let i = 0; i < 10; i++) {
+        const [x, y] = pickPos(r, w, h, true);
+        SKY_GOLD.push({
+          x, y,
+          r: 1.2 + Math.pow(r(), 1.6) * 2.0,
+          rot: r() * Math.PI * 2,
+          points: r() > 0.6 ? 4 : 5,
+          alpha: 0.06 + Math.pow(r(), 1.2) * 0.10
         });
       }
     }
 
-    // 深黑五角星：14 颗
+    // 深黑五角星
     {
       const r = makeRand(44444);
-      for (let i = 0; i < 14; i++) {
+
+      for (let i = 0; i < 20; i++) {
+        const [x, y] = pickPos(r, w, h, false);
         SKY_BLACK.push({
-          x: r() * w,
-          y: r() * h,
-          r: 2.4 + Math.pow(r(), 1.5) * 5.0,
+          x, y,
+          r: 3.2 + Math.pow(r(), 1.5) * 6.0,
           rot: r() * Math.PI * 2,
-          alpha: 0.24 + r() * 0.28
+          alpha: 0.30 + r() * 0.32
+        });
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const [x, y] = pickPos(r, w, h, true);
+        SKY_BLACK.push({
+          x, y,
+          r: 2.2 + Math.pow(r(), 1.5) * 3.5,
+          rot: r() * Math.PI * 2,
+          alpha: 0.16 + r() * 0.18
         });
       }
     }
   }
 
   function drawSky() {
-    const w = sky.clientWidth || 370;
-    const h = sky.clientHeight || 824;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     sctx.clearRect(0, 0, w, h);
 
-    // 星尘
     for (const d of SKY_DUST) {
       sctx.save();
       sctx.globalAlpha = d.alpha;
@@ -537,7 +594,6 @@
       sctx.restore();
     }
 
-    // 紫蓝光斑
     for (const b of SKY_BLOBS) {
       sctx.save();
       sctx.globalAlpha = b.alpha;
@@ -558,7 +614,6 @@
       sctx.restore();
     }
 
-    // 金色星尘
     for (const gs of SKY_GOLD) {
       sctx.save();
       sctx.globalAlpha = gs.alpha;
@@ -572,7 +627,6 @@
       sctx.restore();
     }
 
-    // 深黑星
     for (const bs of SKY_BLACK) {
       sctx.save();
       sctx.globalAlpha = bs.alpha;
@@ -587,14 +641,15 @@
   }
 
   function initSky() {
-    const w = sky.clientWidth || 370;
-    const h = sky.clientHeight || 824;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     const d = Math.min(window.devicePixelRatio || 1, 2);
 
     sky.width = Math.round(w * d);
     sky.height = Math.round(h * d);
     sctx.setTransform(d, 0, 0, d, 0, 0);
 
+    boardArea = computeBoardArea();
     genSky(w, h);
     drawSky();
   }
@@ -606,8 +661,6 @@
 
   canvas.width = SIZE * dpr;
   canvas.height = SIZE * dpr;
-  canvas.style.width = SIZE + 'px';
-  canvas.style.height = SIZE + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   /* ============ DOM ============ */
@@ -690,7 +743,7 @@
     }
   }
 
-  /* ============ 棋盘展开动画 ============ */
+  /* ============ 棋盘展开 ============ */
   function startReveal() {
     if (boardRevealed) return;
     boardRevealed = true;
@@ -770,7 +823,6 @@
     const rv = boardRevealed ? revealT : 0;
 
     if (rv > 0) {
-      // 很淡的径向暗角（不遮住星空）
       const bgGrad = ctx.createRadialGradient(
         SIZE / 2, SIZE / 2, SIZE * 0.05,
         SIZE / 2, SIZE / 2, SIZE * 0.75
@@ -780,7 +832,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, SIZE, SIZE);
 
-      // 极淡网格线
       const last = PAD + (N - 1) * CELL;
       ctx.strokeStyle = `rgba(210, 205, 255, ${0.045 * rv})`;
       ctx.lineWidth = 1;
@@ -790,7 +841,6 @@
         ctx.beginPath(); ctx.moveTo(p, PAD); ctx.lineTo(p, last); ctx.stroke();
       }
 
-      // 交叉点：小而淡的紫点，不像棋子
       for (let y = 0; y < N; y++) {
         for (let x = 0; x < N; x++) {
           const cx = PAD + x * CELL;
@@ -807,14 +857,12 @@
       }
     }
 
-    // 初始中心点
     if (!boardRevealed) {
       drawCenterDot(1);
     } else if (revealT < 1) {
       drawCenterDot(1 - revealT);
     }
 
-    // 悬停预览
     if (hover && boardRevealed && revealT >= 1 && !picking && !gameOver &&
         !aiThinking && current === playerColor) {
       const cx = PAD + hover[0] * CELL;
@@ -826,7 +874,6 @@
       }
     }
 
-    // 棋子
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         if (!board[y][x]) continue;
@@ -840,7 +887,6 @@
       }
     }
 
-    // 涟漪
     const now = performance.now();
     for (const rp of ripples) {
       const t = (now - rp.start) / 650;
@@ -860,7 +906,6 @@
       ctx.restore();
     }
 
-    // 胜利高亮
     if (winCells) {
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 120, 140, 0.55)';
@@ -876,7 +921,7 @@
     }
   }
 
-  /* ============ 中心点（入口） ============ */
+  /* ============ 中心点 ============ */
   function drawCenterDot(alpha) {
     if (alpha <= 0) return;
     const cx = SIZE / 2, cy = SIZE / 2;
@@ -1371,7 +1416,9 @@
 
   /* ============ 启动 ============ */
   initSky();
-  window.addEventListener('resize', initSky);
+  window.addEventListener('resize', () => {
+    initSky();
+  });
 
   boardRevealed = false;
   revealT = 0;
